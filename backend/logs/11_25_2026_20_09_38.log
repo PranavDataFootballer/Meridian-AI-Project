@@ -1,0 +1,23 @@
+{"location": "C:\\Users\\Asus\\OneDrive\\Desktop\\Meridan AI\\meridian-ai\\.meridian\\uploads", "timestamp": "2026-11-25T14:39:41.132757Z", "level": "info", "severity": "INFO", "event": "Indexing stored documents"}
+incorrect startxref pointer(1)
+parsing for Object Streams
+{"source": "local://aldermoor_accounting_policy_ifrs.pdf", "chunks": 1, "timestamp": "2026-11-25T14:39:41.439902Z", "level": "info", "severity": "INFO", "event": "Embedding chunks and adding to vector store"}
+{"path": "C:\\Users\\Asus\\OneDrive\\Desktop\\Meridan AI\\meridian-ai\\.meridian\\chroma", "timestamp": "2026-11-25T14:39:42.403423Z", "level": "info", "severity": "INFO", "event": "Using local Chroma vector store"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+{"source": "local://aldermoor_accounting_policy_ifrs.pdf", "pages": 1, "chunks": 1, "timestamp": "2026-11-25T14:39:43.598768Z", "level": "info", "severity": "INFO", "event": "Ingested stored PDF"}
+incorrect startxref pointer(1)
+parsing for Object Streams
+{"source": "local://aldermoor_annual_report_fy2024.pdf", "chunks": 1, "timestamp": "2026-11-25T14:39:43.612399Z", "level": "info", "severity": "INFO", "event": "Embedding chunks and adding to vector store"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+{"source": "local://aldermoor_annual_report_fy2024.pdf", "pages": 1, "chunks": 1, "timestamp": "2026-11-25T14:39:45.402990Z", "level": "info", "severity": "INFO", "event": "Ingested stored PDF"}
+incorrect startxref pointer(1)
+parsing for Object Streams
+{"source": "local://aldermoor_procurement_policy.pdf", "chunks": 1, "timestamp": "2026-11-25T14:39:45.419555Z", "level": "info", "severity": "INFO", "event": "Embedding chunks and adding to vector store"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+{"source": "local://aldermoor_procurement_policy.pdf", "pages": 1, "chunks": 1, "timestamp": "2026-11-25T14:39:45.998462Z", "level": "info", "severity": "INFO", "event": "Ingested stored PDF"}
+incorrect startxref pointer(1)
+parsing for Object Streams
+{"source": "local://eu_tariff_schedule_excerpt.pdf", "chunks": 1, "timestamp": "2026-11-25T14:39:46.009702Z", "level": "info", "severity": "INFO", "event": "Embedding chunks and adding to vector store"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+{"source": "local://eu_tariff_schedule_excerpt.pdf", "pages": 1, "chunks": 1, "timestamp": "2026-11-25T14:39:46.594423Z", "level": "info", "severity": "INFO", "event": "Ingested stored PDF"}
+{"files": 4, "pages": 4, "chunks": 4, "timestamp": "2026-11-25T14:39:46.594423Z", "level": "info", "severity": "INFO", "event": "Ingestion complete"}

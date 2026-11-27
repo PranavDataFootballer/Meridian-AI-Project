@@ -1,0 +1,47 @@
+{"path": "C:\\Users\\Asus\\OneDrive\\Desktop\\Meridan AI\\meridian-ai\\.meridian\\chroma", "timestamp": "2026-11-26T08:17:40.010119Z", "level": "info", "severity": "INFO", "event": "Using local Chroma vector store"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+{"query": "What payment terms do servo motor suppliers get?", "retriever_type": "similarity", "timestamp": "2026-11-26T08:17:41.351087Z", "level": "info", "severity": "INFO", "event": "RAG query received"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"answer": "According to the procurement policy, servo motor suppliers with a credit score of 75 or higher are considered low risk and receive standard **Net-45 payment terms**. \n\nIf their credit score is lower, the terms depend on their risk level:\n* **Moderate risk (score 50\u201374):** A 25 to 50 percent deposit or a confirmed letter of credit.\n* **High risk (score below 50):** Full prepayment plus a bank guarantee, or rejection.", "timestamp": "2026-11-26T08:17:47.896026Z", "level": "info", "severity": "INFO", "event": "RAG answer generated"}
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"queries": ["What payment terms do servo motor suppliers get?", "What are the typical payment conditions offered to manufacturers of servo motors?", "Which payment terms are standard for servo motor vendors?", "What kind of credit and payment terms do suppliers of servo motors usually receive?"], "timestamp": "2026-11-26T08:18:03.482336Z", "level": "info", "severity": "INFO", "event": "MultiQuery rewrites"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+{"query": "What payment terms do servo motor suppliers get?", "retriever_type": "multiquery", "timestamp": "2026-11-26T08:18:05.248583Z", "level": "info", "severity": "INFO", "event": "RAG query received"}
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"queries": ["What payment terms do servo motor suppliers get?", "What typical payment conditions and schedules are offered to servo motor manufacturers?", "What are the common payment terms negotiated with vendors of servo motors?", "Which payment arrangements are standard when sourcing from servo motor suppliers?"], "timestamp": "2026-11-26T08:18:09.788965Z", "level": "info", "severity": "INFO", "event": "MultiQuery rewrites"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"answer": "Based on Aldermoor Industries' procurement policy, servo motor suppliers with a credit score of 75 or higher (low risk) receive standard **Net-45** payment terms.", "timestamp": "2026-11-26T08:18:13.957268Z", "level": "info", "severity": "INFO", "event": "RAG answer generated"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+AFC is enabled with max remote calls: 10.
+AFC is enabled with max remote calls: 10.
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"query": "What payment terms do servo motor suppliers get?", "retriever_type": "contextual", "timestamp": "2026-11-26T08:18:20.193608Z", "level": "info", "severity": "INFO", "event": "RAG query received"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+AFC is enabled with max remote calls: 10.
+AFC is enabled with max remote calls: 10.
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"answer": "Servo motor suppliers receive standard Net-45 payment terms, provided they have a credit score of 75 or higher.", "timestamp": "2026-11-26T08:18:34.918362Z", "level": "info", "severity": "INFO", "event": "RAG answer generated"}

@@ -1,0 +1,26 @@
+{"query": "What was the total revenue in FY2024?", "retriever_type": "similarity", "timestamp": "2026-11-26T08:31:13.340898Z", "level": "info", "severity": "INFO", "event": "RAG query received"}
+{"path": "C:\\Users\\Asus\\OneDrive\\Desktop\\Meridan AI\\meridian-ai\\.meridian\\chroma", "timestamp": "2026-11-26T08:31:14.534110Z", "level": "info", "severity": "INFO", "event": "Using local Chroma vector store"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"answer": "Total revenue in FY2024 was EUR 2.84 billion.", "timestamp": "2026-11-26T08:31:18.852095Z", "level": "info", "severity": "INFO", "event": "RAG answer generated"}
+{"query": "What payment terms do servo motor suppliers get?", "retriever_type": "similarity", "timestamp": "2026-11-26T08:31:18.852095Z", "level": "info", "severity": "INFO", "event": "RAG query received"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"answer": "Servo motor suppliers that are considered low risk (with a credit score of 75 or higher) receive standard **Net-45** payment terms. \n\nIf they have lower credit scores, general vendor risk terms apply:\n* **Moderate risk (score 50\u201374):** 25% to 50% deposit or a confirmed letter of credit.\n* **High risk (score below 50):** Full prepayment plus a bank guarantee, or rejection.", "timestamp": "2026-11-26T08:31:24.827175Z", "level": "info", "severity": "INFO", "event": "RAG answer generated"}
+{"query": "What is the customs duty on programmable controllers imported from Japan?", "retriever_type": "similarity", "timestamp": "2026-11-26T08:31:24.827175Z", "level": "info", "severity": "INFO", "event": "RAG query received"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"answer": "The customs duty rate on programmable controllers imported from Japan into the European Union is **2.2 percent** of the customs value (tariff heading 8537 10).", "timestamp": "2026-11-26T08:31:28.694198Z", "level": "info", "severity": "INFO", "event": "RAG answer generated"}
+{"query": "Over how many years is filling line equipment depreciated?", "retriever_type": "similarity", "timestamp": "2026-11-26T08:31:28.694198Z", "level": "info", "severity": "INFO", "event": "RAG query received"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"answer": "Based on the context, filling line equipment is depreciated over **10 years** on a straight-line basis.", "timestamp": "2026-11-26T08:31:32.742919Z", "level": "info", "severity": "INFO", "event": "RAG answer generated"}
+{"query": "Who won the football World Cup in 2022?", "retriever_type": "similarity", "timestamp": "2026-11-26T08:31:32.744891Z", "level": "info", "severity": "INFO", "event": "RAG query received"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 200 OK"
+{"answer": "I do not know the answer based on the provided context.", "timestamp": "2026-11-26T08:31:36.063806Z", "level": "info", "severity": "INFO", "event": "RAG answer generated"}

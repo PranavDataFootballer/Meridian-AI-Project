@@ -1,0 +1,9 @@
+incorrect startxref pointer(1)
+parsing for Object Streams
+{"source": "local://aldermoor_procurement_policy.pdf", "chunks": 1, "timestamp": "2026-11-25T14:34:44.977635Z", "level": "info", "severity": "INFO", "event": "Embedding chunks and adding to vector store"}
+{"path": "C:\\Users\\Asus\\OneDrive\\Desktop\\Meridan AI\\meridian-ai\\.meridian\\chroma", "timestamp": "2026-11-25T14:34:46.160406Z", "level": "info", "severity": "INFO", "event": "Using local Chroma vector store"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
+incorrect startxref pointer(1)
+parsing for Object Streams
+{"source": "local://aldermoor_procurement_policy.pdf", "chunks": 1, "timestamp": "2026-11-25T14:34:47.418372Z", "level": "info", "severity": "INFO", "event": "Embedding chunks and adding to vector store"}
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents "HTTP/1.1 200 OK"
