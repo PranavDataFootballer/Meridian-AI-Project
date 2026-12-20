@@ -1,462 +1,591 @@
-# Meridian AI  
+Meridian AI
 
-A small web app that does two jobs, using AI: 
- 
-1. **Ask questions about your documents.** Upload PDFs (policies, contracts, reports), then ask in plain English. The app answers using only what is in your documents.
-2. **Check a purchase before paying.** Paste a purchase request. Three AI "specialists" review it (risk, tax, accounting). A final "CFO" step writes one short memo with a decision.
+An AI-powered document intelligence and procurement auditing application.
 
-It is built to **learn from**. The company in the examples, *Aldermoor Industries*, is **fictional**, and the sample documents contain made-up data.
+Meridian AI is a small AI-powered web application that performs two main jobs:
 
-> The "checks" in the audit are done by the AI from its general knowledge (only the exchange-rate check uses a live data source). This is a demo of how such a system is built, **not** a real compliance tool. 
+Ask questions about your documents. Upload PDFs (policies, contracts, reports), then ask questions in plain English. The application retrieves relevant information from your documents and generates context-grounded answers.
+Check a purchase before paying. Submit a purchase request. Three AI specialists review it (Risk, Tax, and Control). A final CFO step combines their findings into a consolidated decision memo.
 
-**New here? Read the [Learner Guide](docs/README.md)**: the story, every file explained, exercises and examples.
+It is built to learn from. The company used in the examples, Aldermoor Industries, is fictional, and the sample documents contain made-up data.
 
-**Jump to:** [Learn in depth](#learn-in-depth) · [Technologies](#the-technologies-in-plain-words) · [How it fits together](#how-it-fits-together) · [Why many files?](#why-is-the-code-split-into-many-files) · [What is in this repo](#whats-in-this-repo) · [Run it on your computer](#run-it-on-your-computer) · [Why the cloud?](#why-would-you-need-the-cloud) · [Settings](#settings) · [Problems](#common-problems)
+Important: The procurement audit checks are performed by AI using its general knowledge. Only the exchange-rate check uses a live data source. This project demonstrates how such a system can be built; it is not a real compliance tool.
 
----
+New here? Read the Learner Guide for the project story, file explanations, exercises, and examples.
 
-## Learn in depth
+Table of Contents
+Key Features
+Learn in Depth
+Technologies
+Architecture
+RAG Evaluation
+Project Structure
+Run Locally
+Docker
+Cloud Deployment
+Settings
+Common Problems
+Project Limitations
+Acknowledgements
+Key Features
+1. Document Question Answering (RAG)
 
-This README is the short version. The [`docs/`](docs/README.md) folder explains everything step by step:
+Meridian AI implements Retrieval-Augmented Generation (RAG) to answer questions using uploaded PDF documents.
 
-| If you want to… | Read |
-|---|---|
-| Understand the problem the app solves | [The case](docs/01-the-case.md) |
-| See how it all fits together | [The big picture](docs/02-the-big-picture.md) |
-| Learn the basic words (repo, `.env`, API…) | [Basics for newcomers](docs/03-basics-for-newcomers.md) |
-| See every folder and **why the code is split** | [Project tour](docs/04-project-tour.md) |
-| Understand every file | [Backend](docs/05-backend-files.md) · [Frontend](docs/06-frontend-files.md) · [Root files](docs/07-root-and-config-files.md) |
-| Follow a request from button to answer | [Follow a request](docs/08-follow-a-request.md) |
-| Learn FastAPI, settings and logging, RAG, agents | [09](docs/09-fastapi-explained.md) · [10](docs/10-settings-and-logging.md) · [11](docs/11-rag-explained.md) · [12](docs/12-agents-explained.md) |
-| See how it is packed and set up in the cloud | [Docker](docs/13-docker-and-cloud-run.md) · [GitHub Actions](docs/14-provisioning-and-github-actions.md) |
-| Check what you need, and the **$300 free credit** | [Requirements and costs](docs/15-requirements-accounts-costs.md) |
-| Practise | [Exercises](docs/16-exercises.md) · [runnable examples](docs/examples/README.md) |
-| Fix an error | [Troubleshooting](docs/18-troubleshooting.md) |
+Features include:
 
-> **Is Terraform used?** No. The cloud is set up by GitHub Actions running `gcloud` commands (see [docs/14](docs/14-provisioning-and-github-actions.md))
+Upload and process PDF documents.
+Extract text and split documents into smaller chunks.
+Convert document chunks into vector embeddings.
+Retrieve relevant information using semantic similarity search.
+Generate context-grounded answers using Google Gemini.
+Support local Chroma and cloud-based Vertex AI Vector Search.
+Handle questions whose answers are not present in the documents.
+2. Multi-Agent Procurement Auditing
 
----
+Meridian AI uses multiple AI agents to examine purchase requests from different perspectives.
 
-## The technologies, in plain words
+Agent	Responsibility
+Risk Agent	Reviews procurement requests for potential risks.
+Tax Agent	Examines tax and customs-related considerations.
+Control Agent	Reviews accounting and internal control considerations.
+CFO Agent	Consolidates specialist findings into a final decision memo.
 
-Think of a **restaurant**. Each technology plays one part.
+The final decision can be:
 
-| Technology | What it is | Restaurant analogy |
-|---|---|---|
-| **React** (frontend) | The web page you click on | The dining room, menu and buttons |
-| **FastAPI** (Python) | Receives requests from the page and sends back answers | The **waiter**: takes your order to the kitchen and brings the food back |
-| **Pydantic** | Checks that requests are filled in correctly | The order form: "you forgot the table number" |
-| **LangChain** | A toolkit for connecting AI steps together | The kitchen's recipe book and workflow |
-| **Gemini** (Google's AI model) | Reads text and writes answers | The **chef** |
-| **Embeddings** | Turn text into a list of numbers that capture its *meaning* | GPS coordinates for ideas: similar ideas get nearby coordinates |
-| **Vertex AI Vector Search** | A database that finds the stored text closest in meaning to your question | A library catalogue organised by *meaning*, not by title |
-| **Chroma** | The same kind of database, but a folder on your laptop (used when `APP_MODE=local`) | A home bookshelf with the same catalogue system |
-| **RAG** (Retrieval-Augmented Generation) | Find the right pages first, then answer from them | An **open-book exam**: the chef checks the cookbook before answering |
-| **Agents and tools** | AI that can decide to run small programs (tools) to get facts | A chef who can use a scale, a thermometer and a timer |
-| **Middleware** (LangChain v1) | Checks that wrap every agent step: hide e-mails, stop loops, retry errors, log tool calls | The kitchen's head of hygiene and safety, watching every step |
-| **Cloud Storage** | Keeps files in Google Cloud | A filing cabinet |
-| **Docker** | Packs the app and everything it needs into one box | A lunchbox: opens the same anywhere |
-| **Cloud Run** | Runs that box on the internet, only when someone visits | A pop-up shop that opens only when customers arrive |
-| **Secret Manager** | Stores passwords and keys safely | A safe |
-| **GitHub Actions** | Builds and delivers the app automatically | A delivery robot |
-| **Logging** (structlog) | The app writes down what it does | The kitchen's diary: when something goes wrong, you read it |
+Approved
+Conditional Hold
+Rejected
+3. Automated RAG Evaluation
 
----
+Meridian AI includes an evaluation framework for measuring retrieval performance, answer quality, grounding, and refusal behaviour.
 
-## How it fits together
+It includes:
 
-```
- YOU (browser)
-   │  click "Ask"
-   ▼
- FRONTEND (React)                       the dining room
-   │  sends a request
-   ▼
- BACKEND (FastAPI)                      the waiter
-   │
-   ├── Document Q&A (RAG) ───────────┐
-   │     1. cut PDFs into small pieces│   Vertex AI: turns pieces into numbers
-   │     2. store them ───────────────┼─► Vector Search: finds pieces closest to your question
-   │     3. find pieces for question ◄┘
-   │     4. ask Gemini to answer from those pieces ─► Gemini
-   │
-   └── Purchase audit (agents)
-         Risk agent    ─ tools ┐
-         Tax agent     ─ tools ├─► each calls Gemini, then a "CFO" step writes the memo
-         Control agent ─ tools ┘
-```
+Golden Dataset for reference questions and answers.
+Hit Rate@K and Recall@K.
+Evidence Recall@K.
+Mean Reciprocal Rank (MRR).
+Keyword Recall.
+LLM-as-a-Judge evaluation.
+Faithfulness, Answer Relevance, and Correctness.
+Refusal Accuracy and False Refusal Rate.
+JSON and Markdown evaluation reports.
+Threshold-based quality gates.
 
-**What happens when you ask a question**
+The evaluation framework helps identify weaknesses in document retrieval and answer generation rather than relying only on whether the application appears to work.
 
-1. You type a question in the page. The page sends it to the backend.
-2. The backend turns your question into numbers (an embedding).
-3. Vector Search returns the three stored pieces of your documents closest to it.
-4. The backend gives Gemini those pieces and your question: *"Answer using only this."*
-5. Gemini's answer travels back to your page.
+Learn in Depth
 
-**What happens when you run an audit**
+This README is the short version. The docs/ folder explains everything step by step.
 
-1. You submit a purchase request.
-2. The *risk*, *tax* and *control* agents each read it. Each one decides which tools to use (for example, "check the exchange rate") and writes a short report.
-3. A final step reads the three reports and writes one memo with a decision: **approved**, **conditional hold**, or **rejected**.
+If you want to...	Read
+Understand the problem the app solves	The case
+See how everything fits together	The big picture
+Learn the basic words (repo, .env, API...)	Basics for newcomers
+See every folder and why the code is split	Project tour
+Understand every file	Backend, Frontend, Root files
+Follow a request from button to answer	Follow a request
+Learn FastAPI, settings, RAG, and agents	09, 10, 11, 12
+Understand Docker and cloud deployment	Docker, GitHub Actions
+Understand evaluation	RAG evaluation
+Check requirements and costs	Requirements and costs
+Practise	Exercises, Runnable examples
+Fix an error	Troubleshooting
 
----
+Is Terraform used? No. Cloud infrastructure is provisioned through GitHub Actions running gcloud commands.
 
-## Why is the code split into many files?
+The Technologies, in Plain Words
+Technology	What it does
+React + TypeScript	Frontend interface
+FastAPI	Python backend and API endpoints
+Pydantic	Request validation and structured data
+LangChain	Connects LLMs, retrieval, prompts, and agents
+Google Gemini	Generates answers and performs agent reasoning
+Embeddings	Convert text into numerical representations of meaning
+Vertex AI Vector Search	Managed cloud vector database
+Chroma	Local vector database
+RAG	Retrieves relevant document information before generating answers
+LangChain Agents and Tools	Enable agents to select and execute tools
+LangChain Middleware	Adds safeguards, retries, limits, and logging around agent execution
+Google Cloud Storage	Stores uploaded documents
+Docker	Packages the application and dependencies
+Cloud Run	Hosts the application
+Secret Manager	Stores sensitive configuration
+GitHub Actions	Automates deployment workflows
+structlog	Structured application logging
+Pytest	Automated testing
+Pydantic structured output	Validates structured LLM evaluation results
+How It Fits Together
+Overall Architecture
 
-You could put everything in one file. For a ten-line experiment that is fine. For a real app it becomes a problem. Think of a kitchen where everyone cooks on one table: you cannot find anything, people get in each other's way, and one spill ruins every dish.
+The application has two main workflows: Document Question Answering and Procurement Auditing.
 
-The app is split so that **each folder and file has one job**, like stations in a kitchen:
+text
+                   USER (Browser)
+                         |
+                         v
+                 FRONTEND (React)
+                         |
+                         v
+                 BACKEND (FastAPI)
+                         |
+             +-----------+-----------+
+             |                       |
+             v                       v
+       DOCUMENT Q&A             PROCUREMENT AUDIT
+             |                       |
+             v                       v
+       PDF INGESTION             RISK AGENT
+             |                       |
+             v                       v
+       TEXT CHUNKING             TAX AGENT
+             |                       |
+             v                       v
+       EMBEDDINGS               CONTROL AGENT
+             |                       |
+             v                       v
+       VECTOR DATABASE          CFO AGENT
+             |                       |
+             v                       v
+       DOCUMENT RETRIEVAL        FINAL AUDIT MEMO
+             |
+             v
+       GEMINI GENERATION
+             |
+             v
+       GROUNDED ANSWER
 
-| Problem with one big file | How splitting helps |
-|---|---|
-| Hard to find things ("where is the tax prompt?") | The name tells you where to look |
-| Changing one thing can break another | A change stays inside its own file |
-| Hard to test ("it needs the internet just to start") | Parts can be tested alone |
-| Copy-pasted code drifts apart | One function is written once and reused |
-| Many people editing the same file clash | People work in different files |
-| Intimidating to read | Read one small file at a time |
+RAG Evaluation Architecture
 
-**Rule of thumb:** *one file, one job.* The web layer does not know how AI works. The AI code does not know what a web address is.
+The evaluation framework operates independently of the frontend and evaluates the existing RAG implementation.
 
----
+text
+               GOLDEN DATASET
+                      |
+                      v
+               EVALUATION RUNNER
+                      |
+                      v
+             MERIDIAN RAG PIPELINE
+                      |
+              +-------+-------+
+              |               |
+              v               v
+        DOCUMENT         ANSWER
+        RETRIEVAL        GENERATION
+              |               |
+              v               v
+       RETRIEVAL          LLM JUDGE
+        METRICS                |
+              |               v
+              |          ANSWER METRICS
+              |               |
+              +-------+-------+
+                      |
+                      v
+              METRIC AGGREGATION
+                      |
+                      v
+               QUALITY GATE
+                      |
+              +-------+-------+
+              |               |
+              v               v
+         JSON REPORT     MARKDOWN REPORT
 
-## What's in this repo
+What Happens During Document Q&A?
+The user uploads PDF documents.
+The backend extracts their text and splits it into smaller chunks.
+Each chunk is converted into an embedding.
+The embeddings are stored in Chroma or Vertex AI Vector Search.
+When the user asks a question, the system retrieves relevant chunks.
+Gemini receives the question and retrieved context.
+The generated answer is returned to the frontend.
+What Happens During a Procurement Audit?
+The user submits a purchase request.
+Risk, Tax, and Control agents independently examine it.
+Each agent can select relevant tools.
+Their findings are passed to the CFO agent.
+The CFO produces a consolidated decision memo.
+RAG Evaluation
 
-```
-backend/                      The Python server
-├── api/                      The "waiter": web addresses and rules
-│   ├── main.py                 Creates the app and plugs everything together
-│   ├── endpoints.py            Every web address (e.g. POST /api/rag/ask)
-│   └── schemas.py              The shape of requests and replies (the order forms)
-├── rag/                      Document Q&A (the "library")
-│   ├── llm.py                  Gets the Gemini chat model
-│   ├── embeddings.py           Text → numbers
-│   ├── vector_store.py         Connects to Vector Search
-│   ├── data_ingestion.py       PDF → pieces → stored
-│   └── retrieval.py            Question → find pieces → answer
-├── agent/                    The purchase audit
-│   ├── tools.py                The five tools agents can use
-│   ├── prompts.py              The written instructions for each agent
-│   └── agents.py               Creates the agents and runs them in order
-├── config/settings.py        Reads settings (keys, names) from outside the code
-├── logger/custom_logger.py   The app's diary (JSON log lines)
-└── tests/                    Automatic checks that need no accounts
+One of the major additions to Meridian AI is an automated evaluation framework inspired by the evaluation architecture of AuditTrail-AI.
 
-frontend/                     The web page (React + TypeScript)
-└── src/lib/api.ts            The only file that talks to the backend
+The purpose is to measure whether the RAG system retrieves relevant information and generates answers that are grounded in the supplied documents.
 
-sample_docs/                  Four made-up PDFs to try the app with
-docs/                         The learner guide (19 pages) and docs/examples/ (6 small programs)
-.github/workflows/deploy.yml  Robot that sets up the cloud and deploys the app
-Dockerfile                    Recipe to pack the app into one box
-requirements.txt              Python packages (exact versions)
-.env.example                  Template for your private settings
-DEPLOY.md                     How to put the app on the internet
-```
+Evaluation Components
+Component	Purpose
+Golden Dataset	Stores questions, reference answers, expected sources, and evidence
+Retrieval Metrics	Measures the quality and ranking of retrieved documents
+Evidence Recall	Measures whether supporting passages are retrieved
+Keyword Recall	Checks whether important expected facts appear in generated answers
+LLM Judge	Evaluates generated answers using an LLM
+Faithfulness	Measures whether answer claims are supported by retrieved context
+Answer Relevance	Measures how well the answer addresses the question
+Correctness	Compares the generated answer against the reference answer
+Refusal Accuracy	Evaluates appropriate handling of unanswerable questions
+Quality Gate	Checks evaluation scores against predefined thresholds
+Retrieval Evaluation Results
 
-Each package depends only on the ones below it:
+The following results were obtained from the completed similarity-based evaluation run.
 
-```
-api  →  rag, agent  →  config, logger
-```
+Metric	Score
+Hit Rate@1	97.67%
+Recall@1	94.19%
+Evidence Recall@1	55.81%
+Hit Rate@3	97.67%
+Recall@3	96.51%
+Evidence Recall@3	87.21%
+Hit Rate@5	97.67%
+Recall@5	97.67%
+Evidence Recall@5	90.70%
+Mean Reciprocal Rank (MRR)	97.67%
+Answer Quality Results
+Metric	Score
+Keyword Recall	86.05%
+Faithfulness	99.28%
+Answer Relevance	94.02%
+Correctness	89.67%
+Refusal Accuracy	100%
+False Refusal Rate	9.30%
+Evaluation Outcome
 
----
+Quality Gate: PASSED
 
-## Run it on your computer
+The results indicate strong document retrieval and answer grounding performance.
 
-### What you need
+Evidence Recall improves from 55.81% at K=1 to 90.70% at K=5, suggesting that retrieving additional chunks helps recover supporting evidence.
 
-| For | You need |
-|---|---|
-| Everything | **Python 3.12**, **Git**. For the web page also **Node.js 20+** |
-| Local mode (audit **and** document Q&A) | Only a free **Gemini API key** from https://aistudio.google.com/apikey |
-| Cloud mode | A **Google Cloud** project (see [DEPLOY.md](DEPLOY.md)) |
+The results also highlight opportunities for improvement in:
 
-### Local or cloud? One switch
+First-result evidence retrieval.
+Answer correctness.
+False refusal behaviour.
 
-`APP_MODE` in `.env` decides where the app keeps its data. Nothing else in the code changes.
+These scores represent one evaluation run on the project's Golden Dataset. They are not a guarantee of performance on unseen documents or questions.
 
-| | `APP_MODE=local` (default) | `APP_MODE=cloud` |
-|---|---|---|
-| Chat model | Gemini API (API key) | Gemini API (key from Secret Manager) |
-| Embeddings | `gemini-embedding-001` via Gemini API | `text-embedding-005` via Vertex AI |
-| Vector database | **Chroma**, a folder on your disk (`.meridian/chroma`) | **Vertex AI Vector Search** |
-| Uploaded PDFs | `.meridian/uploads/` | Cloud Storage bucket |
-| Logs | `logs/` folder | `logs/` + copied to the bucket on shutdown |
-| Google Cloud project needed? | **No** | Yes |
+Evaluation Reports
 
-The System Status tab (and `GET /api/status`) shows which mode is running.
+Each evaluation run generates:
 
-### Quick start: everything locally (about 10 minutes, no Google Cloud)
+A JSON report containing detailed evaluation results.
+A Markdown report summarising the results.
 
-```bash
-# 1. Get the code (or download the ZIP from GitHub and unzip it)
-git clone https://github.com/mayank953/meridian-ai-learner.git
-cd meridian-ai-learner
+Reports are stored in:
 
-# 2. Make a private Python environment and install the packages
+text
+evals/
+└── results/
+    ├── eval_<timestamp>_similarity.json
+    └── eval_<timestamp>_similarity.md
+
+Why Is the Code Split into Many Files?
+
+You could put everything in one file. For a ten-line experiment that is fine. For a larger application, it becomes a problem.
+
+The application is split so that each folder and file has one job.
+
+Problem with one big file	How splitting helps
+Hard to find things	File names tell you where to look
+Changing one thing can break another	Changes stay within their respective modules
+Hard to test	Components can be tested independently
+Copy-pasted code drifts apart	Functions are written once and reused
+Multiple developers editing the same file clash	Work can be divided across modules
+Intimidating to read	Each component can be understood separately
+
+Rule of thumb: One file, one job.
+
+What's in This Repo?
+text
+Meridian-AI-Project/
+│
+├── backend/
+│   ├── api/
+│   │   ├── main.py
+│   │   ├── endpoints.py
+│   │   └── schemas.py
+│   │
+│   ├── rag/
+│   │   ├── llm.py
+│   │   ├── embeddings.py
+│   │   ├── vector_store.py
+│   │   ├── data_ingestion.py
+│   │   └── retrieval.py
+│   │
+│   ├── agent/
+│   │   ├── tools.py
+│   │   ├── prompts.py
+│   │   └── agents.py
+│   │
+│   ├── config/
+│   │   └── settings.py
+│   │
+│   ├── logger/
+│   │   └── custom_logger.py
+│   │
+│   └── tests/
+│
+├── frontend/
+│   └── src/
+│
+├── evals/
+│   ├── golden_dataset.jsonl
+│   ├── dataset.py
+│   ├── metrics.py
+│   ├── grounding.py
+│   ├── judge.py
+│   ├── report.py
+│   ├── run_eval.py
+│   ├── thresholds.json
+│   ├── results/
+│   └── tests/
+│
+├── sample_docs/
+│
+├── docs/
+│
+├── .github/
+│   └── workflows/
+│
+├── Dockerfile
+├── requirements.txt
+├── requirements-dev.txt
+├── .env.example
+├── DEPLOY.md
+└── README.md
+
+
+The evals/ directory is responsible for evaluating the RAG pipeline. It is separate from the application runtime.
+
+Run It on Your Computer
+What You Need
+For	Requirement
+Backend	Python 3.12 and Git
+Frontend	Node.js 20+
+Local AI functionality	Gemini API key
+Cloud deployment	Google Cloud project
+Quick Start: Local Mode
+
+Step 1: Clone the repository
+
+bash
+git clone https://github.com/PranavDataFootballer/Meridian-AI-Project.git
+
+cd Meridian-AI-Project
+
+
+Step 2: Create a virtual environment
+
+bash
 python3.12 -m venv .venv
-source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
+
+
+Step 3: Activate the virtual environment
+
+Linux/macOS:
+
+bash
+source .venv/bin/activate
+
+
+Windows PowerShell:
+
+powershell
+.venv\Scripts\Activate.ps1
+
+
+Step 4: Install dependencies
+
+bash
 pip install -r requirements-dev.txt
 
-# 3. Create your settings file and add your Gemini key
-cp .env.example .env                 # Windows: copy .env.example .env
-#    open .env and set:  GOOGLE_API_KEY=your-key   (leave APP_MODE=local)
 
-# 4. Start the backend
+Step 5: Create environment configuration
+
+Linux/macOS:
+
+bash
+cp .env.example .env
+
+
+Windows:
+
+powershell
+copy .env.example .env
+
+Configure Your Gemini API Key
+
+Open the .env file and add your Gemini API key:
+
+env
+GOOGLE_API_KEY=your-gemini-api-key
+APP_MODE=local
+
+Start the Backend
+
+Run the following command from the repository root:
+
+bash
 uvicorn api.main:app --app-dir backend --reload --port 8080
-```
 
-Now open **http://localhost:8080/docs**. This page is made automatically by FastAPI and lets you try every address:
 
-1. Open `GET /api/health` → **Try it out** → **Execute**. You should see `{"status": "ok"}`.
-2. Open `POST /api/agent/audit` → **Try it out**. Paste a request such as:
-   ```json
-   {"request_text": "Purchase of 200 PLC controllers from Takumi Controls Europe B.V. (Netherlands). Total 480,000 EUR. Origin JP, destination DE. FX rate quoted: 1 EUR = 163.5 JPY."}
-   ```
-   Press **Execute** and wait: several AI calls are happening, so it can take up to a minute or more.
-3. You get four texts: risk, tax and control reports, and the CFO memo. Wording changes each time (an AI writes it), but the layout stays the same.
+Open the backend API documentation:
 
-> Run every command from the project's main folder. The app looks for `.env` in the folder where you start it.
+http://localhost:8080/docs
 
-### Add the web page (optional)
+Start the Frontend
 
-Open a **second terminal** and keep the backend running:
+Open another terminal:
 
-```bash
+bash
 cd frontend
+
 npm install
+
 npm run dev
-```
 
-Open **http://localhost:3000**.
 
-### Try document Q&A
+Open the frontend:
 
-Works in local mode with just your Gemini key (in cloud mode, see [DEPLOY.md](DEPLOY.md)):
+http://localhost:3000
 
-1. Upload the PDFs in `sample_docs/` (Index Documents tab, or `POST /api/rag/upload`).
-2. Ask: *"What is Aldermoor Industries total revenue in FY2024?"* → about **EUR 2.84 billion**.
-   Also try: *payment terms for servo motor suppliers* (Net-45), *customs duty on PLC controllers from Japan* (2.2 %), *depreciation of filling line equipment* (10 years).
-3. Ask something that is not in the documents. The answer should say it does not know.
+Try Document Q&A
+Upload the sample PDFs from sample_docs/.
+Ask questions about Aldermoor Industries.
+Test questions whose answers aren't present in the documents.
+Run Backend Tests
+bash
+pytest backend/tests -q
 
-### Check that everything is wired up
+Run RAG Evaluation
 
-```bash
-pytest backend/tests
-```
+The evaluation framework can be executed separately from the frontend.
 
-Expected: `17 passed`. These tests need no accounts and no internet: they include a full
-local run (PDF → Chroma → answer) and an agent run through the middleware, with fake AI models.
+1. Run offline dataset and evidence validation
 
-### Run it in Docker (optional)
+bash
+python -m evals.run_eval --offline
 
-```bash
+
+2. Run a small evaluation
+
+bash
+python -m evals.run_eval --limit 5
+
+
+3. Run the complete evaluation
+
+bash
+python -m evals.run_eval
+
+
+4. Run evaluation unit tests
+
+bash
+pytest evals/tests -q
+
+
+The complete evaluation requires the configured Gemini API key and the local document/vector-store setup expected by the evaluation runner.
+
+Evaluation reports are generated in evals/results/.
+
+Run with Docker
+
+Build the Docker image:
+
+bash
 docker build -t meridian-ai .
-docker run -p 8080:8080 --env-file .env -v "$(pwd)/.meridian:/app/.meridian" meridian-ai
-```
 
-Then open http://localhost:8080. The box does not contain your `.env`, so you pass it in. The `-v` part keeps
-your local vector database and uploads on your disk, so they survive restarting the container.
 
----
+Run the container:
 
-## Why would you need the cloud?
+bash
+docker run -p 8080:8080 \
+  --env-file .env \
+  -v "$(pwd)/.meridian:/app/.meridian" \
+  meridian-ai
 
-You do **not** need it to learn or to run every feature: local mode does it all on your laptop.
-You do need it for these reasons:
+Cloud Deployment
+Why Would You Need the Cloud?
 
-| Reason | Explanation |
-|---|---|
-| **A managed vector database** | Chroma on your disk is perfect for one person. **Vertex AI Vector Search** is shared, backed up and scales to millions of chunks. |
-| **Sharing** | On your laptop, only you can open `localhost`. In the cloud, anyone with the link can. |
-| **Always on** | Your laptop sleeps and goes offline. A cloud service keeps running. |
-| **Automatic delivery** | Each time you save changes, a robot can rebuild and publish the app. |
-| **Scaling** | Many users at once? The cloud can start more copies. |
+Local mode is sufficient for learning and testing.
 
-**It costs money.** The vector database is billed **by the hour while it is running, even if nobody uses it.** New Google Cloud customers get a **$300 credit for 90 days**. [DEPLOY.md](DEPLOY.md) explains the costs, how to set a budget alert, and how to switch everything off.
+Cloud mode is useful for:
 
----
+Reason	Explanation
+Managed vector database	Vertex AI Vector Search provides managed retrieval infrastructure
+Sharing	Other users can access the hosted application
+Availability	Cloud services remain accessible independently of your laptop
+Automated delivery	GitHub Actions can build and deploy the application
+Scaling	Cloud Run can scale application instances
+Cost consideration: Cloud services may incur costs. Vertex AI Vector Search can incur charges while provisioned, even when the application is idle.
 
-## Deploying to a Brand New GCP Project (From Scratch)
+See DEPLOY.md for deployment instructions and cost considerations.
 
-If you are moving this codebase to an entirely new GCP project where nothing has been configured, follow these exact manual steps once. After this initial setup, the GitHub Action will fully manage the project for you.
+Deploying to a Brand New GCP Project
 
-### Step 1: Create the Project and Enable Billing
+For a fresh Google Cloud project, the initial infrastructure and deployment setup is documented in DEPLOY.md.
 
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
-2. Create a new project (e.g., `meridian-ai-prod`).
-3. Link an active Billing Account to the project.
+The deployment workflow uses GitHub Actions and Google Cloud tooling to:
 
-> [!IMPORTANT]
-> Cloud Run and Vertex AI require active billing to function. The deployment pipeline will fail silently without it.
+Provision resources.
+Build the Docker image.
+Deploy the application to Cloud Run.
+Security Note
 
-### Step 2: Create a Powerful Service Account
+Prefer Workload Identity Federation for GitHub Actions instead of long-lived service account JSON keys.
 
-The GitHub Action acts as a "robot administrator". It needs permission to enable APIs, create storage buckets, provision vector indexes, and deploy services.
+Never commit service account credentials or API keys to the repository.
 
-Open Google Cloud Shell (or your local terminal authenticated to your account) and run:
+Settings
 
-```bash
-# Set your active project
-export PROJECT_ID="meridian-ai-prod"
-gcloud config set project $PROJECT_ID
+Settings are configured through .env, based on .env.example.
 
-# Create the GitHub Deployer service account
-gcloud iam service-accounts create github-deployer \
-  --display-name="GitHub Actions Deployer" \
-  --project=$PROJECT_ID
+Setting	Meaning
+APP_MODE	local or cloud
+GOOGLE_API_KEY	Gemini API key
+VERTEX_LLM_MODEL_NAME	Chat model configuration
+LLM_TEMPERATURE	Controls response variability
+LOCAL_EMBEDDING_MODEL_NAME	Local embedding model
+LOCAL_DATA_DIR	Local database and upload directory
+GCP_PROJECT_ID	Google Cloud project
+GCP_REGION	Google Cloud region
+GCS_BUCKET_NAME	Cloud Storage bucket
+VECTOR_SEARCH_INDEX_ID	Vertex AI Vector Search index
+VECTOR_SEARCH_INDEX_ENDPOINT_ID	Vector Search endpoint
 
-# Grant the "Editor" role so it can build infrastructure
-gcloud projects add-iam-policy-binding $PROJECT_ID \
-  --member="serviceAccount:github-deployer@${PROJECT_ID}.iam.gserviceaccount.com" \
-  --role="roles/editor"
+For additional configuration details, refer to .env.example and DEPLOY.md.
 
-# Grant IAM Admin role so it can manage service-level permissions
-gcloud projects add-iam-policy-binding $PROJECT_ID \
-  --member="serviceAccount:github-deployer@${PROJECT_ID}.iam.gserviceaccount.com" \
-  --role="roles/resourcemanager.projectIamAdmin"
+Common Problems
+Problem	Solution
+ModuleNotFoundError: No module named 'api'	Run Uvicorn from the repository root with --app-dir backend
+Settings appear empty	Check that .env exists in the project root
+Missing Python packages	Activate .venv and install requirements
+Gemini API errors	Verify your API key and model configuration
+503 in cloud mode	Verify cloud configuration and credentials
+Old document answers	Re-index documents after changing the source PDFs
+Google Cloud 403	Check IAM permissions and project configuration
+Port already in use	Stop the existing process or use another port
+Evaluation grounding failure	Verify expected source filenames and evidence against the PDFs
+Evaluation quality gate failure	Inspect individual JSON and Markdown evaluation reports
+Project Limitations
+Aldermoor Industries and all sample business data are fictional.
+Procurement audit findings are AI-generated demonstrations, not verified compliance decisions.
+The evaluation dataset is finite and cannot represent every possible user query.
+LLM-based evaluation scores are estimates and may vary between runs.
+Strong evaluation scores do not guarantee correctness on unseen documents.
+Acknowledgements
 
-# Generate the JSON key file
-gcloud iam service-accounts keys create github-deployer-key.json \
-  --iam-account=github-deployer@${PROJECT_ID}.iam.gserviceaccount.com
-```
+This project was developed as a learning-oriented exploration of:
 
-> [!CAUTION]
-> The `github-deployer-key.json` file contains highly privileged credentials. **Never commit this file to version control.** Store it securely and delete the local copy after adding it to GitHub Secrets.
+Retrieval-Augmented Generation.
+Multi-agent AI systems.
+LangChain and Google Gemini.
+Vector databases and semantic search.
+Automated LLM evaluation.
+Cloud deployment and DevOps.
 
-#### Troubleshooting: "Key creation is not allowed on this service account"
+The evaluation architecture was inspired by AuditTrail-AI.
 
-If the last command fails with this error:
-
-```text
-ERROR: (gcloud.iam.service-accounts.keys.create) FAILED_PRECONDITION: Key creation is not allowed on this service account.
-  ...
-    type: constraints/iam.disableServiceAccountKeyCreation
-```
-
-your project belongs to a Google Cloud **Organization** that blocks service account keys by default (the `iam.disableServiceAccountKeyCreation` organization policy). You need to switch that policy off for your project.
-
-Changing it requires the **Organization Policy Administrator** role (`roles/orgpolicy.policyAdmin`). This role **cannot be granted at the project level** (you get an `INVALID_ARGUMENT` error if you try). It must be granted on the Organization, even though you only change the policy for one project.
-
-**1. Find your Organization ID.** Copy the numeric `ID` from the output:
-
-```bash
-gcloud organizations list
-```
-
-**2. Grant yourself the role on the Organization** (replace `YOUR_ORGANIZATION_ID` and `YOUR_EMAIL`):
-
-```bash
-gcloud organizations add-iam-policy-binding YOUR_ORGANIZATION_ID \
-  --member="user:YOUR_EMAIL" \
-  --role="roles/orgpolicy.policyAdmin"
-```
-
-**3. Turn off the policy for your project.** Wait about 60 seconds for the role to take effect, then run:
-
-```bash
-gcloud resource-manager org-policies disable-enforce \
-  iam.disableServiceAccountKeyCreation \
-  --project=$PROJECT_ID
-```
-
-**4. Create the JSON key again:**
-
-```bash
-gcloud iam service-accounts keys create github-deployer-key.json \
-  --iam-account=github-deployer@${PROJECT_ID}.iam.gserviceaccount.com
-```
-
-> [!NOTE]
-> If Step 2 fails with "permission denied", your account is not an Organization Administrator and cannot change Organization IAM. Ask the person who manages your Google Cloud Organization to run Step 2 for you, or to set up [Workload Identity Federation for GitHub](https://github.com/google-github-actions/auth#workload-identity-federation-through-a-service-account), which needs no key file at all.
-
-> [!TIP]
-> Once the key is created you can turn the policy back on with `gcloud resource-manager org-policies enable-enforce iam.disableServiceAccountKeyCreation --project=$PROJECT_ID`. The key you already made keeps working; only new keys are blocked.
-
-### Step 3: Configure GitHub Secrets
-
-Navigate to your GitHub repository → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
-
-Add the following three secrets:
-
-| Secret Name | Value |
-|---|---|
-| `GCP_PROJECT_ID` | Your new project ID (e.g., `meridian-ai-prod`) |
-| `GCP_CREDENTIALS_JSON` | The entire contents of `github-deployer-key.json` |
-| `GOOGLE_API_KEY` | Your Gemini API key from [AI Studio](https://aistudio.google.com/apikey) (starts with `AI`, 39 characters) |
-
-### Step 4: Trigger the Pipeline
-
-Push your code to the `main` branch (or manually trigger the workflow via the **Actions** tab).
-
-```bash
-git add .
-git commit -m "<Commit Message>"
-git push
-```
-
-The GitHub Action ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) will now automatically:
-
-- ✅ Enable all necessary GCP APIs natively.
-- ✅ Provision the Cloud Storage buckets.
-- ✅ Create the Vertex AI Vector Search Index & Endpoint (expect ~30+ min on first run).
-- ✅ Inject your `GOOGLE_API_KEY` into GCP Secret Manager.
-- ✅ Grant the build and Cloud Run service account the permissions it needs (Secret Manager, Cloud Build, Vertex AI, Cloud Storage).
-- ✅ Build the Docker image and push to Artifact Registry.
-- ✅ Deploy the Cloud Run service with public access.
-
-> [!NOTE]
-> The very first deployment can take 30–45 minutes due to Vector Search index creation. Subsequent deployments typically complete in 3–5 minutes.
-
-Once complete, the Action logs will print your live Cloud Run URL. Your application is now fully automated and live! 🚀
-
----
-
-## Settings
-
-Settings live in `.env` (copy `.env.example`). `.env` is never uploaded to Git.
-
-| Setting | Meaning | Needed for |
-|---|---|---|
-| `APP_MODE` | `local` (default) or `cloud` | Always |
-| `GOOGLE_API_KEY` | Your Gemini key | Both modes |
-| `VERTEX_LLM_MODEL_NAME` | Chat model, default `gemini-3.8-flash` | Optional |
-| `LLM_TEMPERATURE` | `0` = most repeatable answers | Optional |
-| `LOCAL_EMBEDDING_MODEL_NAME` | Default `gemini-embedding-001` | Optional, local |
-| `LOCAL_DATA_DIR` | Where Chroma and uploads live, default `.meridian/` | Optional, local |
-| `AGENT_MAX_MODEL_CALLS` / `AGENT_MAX_TOOL_CALLS` / `AGENT_MAX_RETRIES` | Middleware limits, defaults 8 / 6 / 2 | Optional |
-| `GCP_PROJECT_ID` | Your Google Cloud project | Cloud |
-| `GCP_REGION` | Where it runs, e.g. `us-central1` | Cloud |
-| `GCS_BUCKET_NAME` | Cloud Storage bucket name | Cloud |
-| `GCS_PREFIX` | Folder for uploads, `uploads/` | Cloud |
-| `VECTOR_SEARCH_INDEX_ID` | ID of your vector index | Cloud |
-| `VECTOR_SEARCH_INDEX_ENDPOINT_ID` | ID of its endpoint | Cloud |
-| `GCP_SERVICE_ACCOUNT_PATH` | Path to your key file | Cloud mode run from a laptop |
-| `VERTEX_EMBEDDING_MODEL_NAME` | Embedding model, default `text-embedding-005` | Optional, cloud |
-
-> AI model names are retired from time to time. If you see "model not found", look up a current name at https://ai.google.dev/gemini-api/docs/models and set `VERTEX_LLM_MODEL_NAME`.
-
----
-
-## Common problems
-
-| What you see | What to do |
-|---|---|
-| `ModuleNotFoundError: No module named 'api'` | Run from the main folder and keep `--app-dir backend` |
-| Settings seem empty | Run from the main folder (where `.env` is) |
-| `ModuleNotFoundError` for other packages | Activate the environment (`source .venv/bin/activate`) and run `pip install -r requirements.txt` |
-| `503` with "APP_MODE=cloud but these settings are empty" | Fill in the listed settings, or set `APP_MODE=local` |
-| `503` with "GOOGLE_API_KEY is empty" | Add your Gemini key to `.env` and restart |
-| Old answers after changing documents | Local mode: delete the `.meridian/` folder and upload again |
-| `403` from Google Cloud | Your login or key lacks permission, or the wrong account is used; see [DEPLOY.md](DEPLOY.md) |
-| "model not found" | Change `VERTEX_LLM_MODEL_NAME` to a current model |
-| Port already in use | Stop the other program, or use `--port 8081` |
-| Browser says "blocked by CORS" | The backend is not running on port 8080 |
-
-When something fails, read the last lines in the terminal. The app writes a diary of what it did as one JSON line per event; the error is usually there.
-
----
-
-*Aldermoor Industries and all sample data are fictional.*
+Aldermoor Industries and all sample data are fictional.
