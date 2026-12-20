@@ -13,7 +13,7 @@ from config.settings import settings
 from exceptions import ConfigurationError
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=1)       # remembers the first result. The second call returns the same object
 def get_llm() -> ChatGoogleGenerativeAI:
     """Create the chat model on first use (not at import time) and reuse it afterwards."""
     if not settings.GOOGLE_API_KEY:
@@ -31,5 +31,5 @@ def extract_text(content) -> str:
         return "\n".join(
             block.get("text", "") for block in content
             if isinstance(block, dict) and block.get("type") == "text"
-        )
+        )     # Keep every block whose type is text, and join them with a new line.
     return content
